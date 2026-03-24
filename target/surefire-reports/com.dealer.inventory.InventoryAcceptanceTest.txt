@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.dealer.inventory.InventoryAcceptanceTest
+-------------------------------------------------------------------------------
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 12.16 s -- in com.dealer.inventory.InventoryAcceptanceTest
