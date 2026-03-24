@@ -1,5 +1,6 @@
 package com.dealer.inventory.controller;
 
+import com.dealer.inventory.dto.SubscriptionCountResponseDTO;
 import com.dealer.inventory.security.Roles;
 import com.dealer.inventory.service.AdminDealerService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -10,8 +11,6 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.Map;
 
 /**
  * Admin APIs (no {@code X-Tenant-Id} required).
@@ -42,9 +41,9 @@ public class AdminDealerController {
             description = """
                     **Path:** `GET /admin/dealers/countBySubscription`
                     <br/>**Auth:** HTTP Basic with user having role **GLOBAL_ADMIN** only (no `X-Tenant-Id`).
-                    <br/>**Response:** JSON object e.g. `{"BASIC": 2, "PREMIUM": 1}` — counts **all** dealers in the database across tenants."""
+                    <br/>**Response:** `SubscriptionCountResponseDTO` (`BASIC`, `PREMIUM`) — counts **all** dealers across tenants."""
     )
-    public Map<String, Long> countBySubscription() {
+    public SubscriptionCountResponseDTO countBySubscription() {
         return adminDealerService.countBySubscriptionGlobal();
     }
 }

@@ -1,14 +1,13 @@
 package com.dealer.inventory.service;
 
 import com.dealer.inventory.domain.SubscriptionType;
+import com.dealer.inventory.dto.SubscriptionCountResponseDTO;
 import com.dealer.inventory.repository.DealerRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -20,16 +19,19 @@ public class AdminDealerService {
      * Counts dealers grouped by subscription across all tenants (global aggregate).
      */
     @Transactional(readOnly = true)
-    public Map<String, Long> countBySubscriptionGlobal() {
+    public SubscriptionCountResponseDTO countBySubscriptionGlobal() {
         List<Object[]> rows = dealerRepository.countAllGroupedBySubscription();
-        Map<String, Long> out = new LinkedHashMap<>();
-        out.put(SubscriptionType.BASIC.name(), 0L);
-        out.put(SubscriptionType.PREMIUM.name(), 0L);
+        long basic = 0L;
+        long premium = 0L;
         for (Object[] row : rows) {
             SubscriptionType type = (SubscriptionType) row[0];
             Long count = (Long) row[1];
-            out.put(type.name(), count);
+            if (type == SubscriptionType.BASIC) {
+                basic = count;
+            } else if (type == SubscriptionType.PREMIUM) {
+                premium = count;
+            }
         }
-        return out;
+        return new SubscriptionCountResponseDTO(basic, premium);
     }
 }
