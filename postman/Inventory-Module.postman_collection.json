@@ -1,0 +1,267 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-inventory-module",
+    "name": "Inventory Module API",
+    "description": "Multi-tenant dealer/vehicle inventory. Use X-Tenant-Id for /dealers and /vehicles. HTTP Basic auth.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "tenantId", "value": "tenant-a" },
+    { "key": "dealerId", "value": "" },
+    { "key": "vehicleId", "value": "" },
+    { "key": "userUser", "value": "user" },
+    { "key": "userPass", "value": "password" },
+    { "key": "adminUser", "value": "admin" },
+    { "key": "adminPass", "value": "password" }
+  ],
+  "item": [
+    {
+      "name": "Dealers",
+      "item": [
+        {
+          "name": "List dealers",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "X-Tenant-Id", "value": "{{tenantId}}" }],
+            "auth": {
+              "type": "basic",
+              "basic": [
+                { "key": "username", "value": "{{userUser}}" },
+                { "key": "password", "value": "{{userPass}}" }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/dealers?page=0&size=20&sort=name,asc",
+              "host": ["{{baseUrl}}"],
+              "path": ["dealers"],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "20" },
+                { "key": "sort", "value": "name,asc" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create dealer",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Tenant-Id", "value": "{{tenantId}}" }
+            ],
+            "auth": {
+              "type": "basic",
+              "basic": [
+                { "key": "username", "value": "{{userUser}}" },
+                { "key": "password", "value": "{{userPass}}" }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Acme Motors\",\n  \"email\": \"sales@acme.com\",\n  \"subscriptionType\": \"BASIC\"\n}"
+            },
+            "url": "{{baseUrl}}/dealers"
+          }
+        },
+        {
+          "name": "Get dealer by id",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "X-Tenant-Id", "value": "{{tenantId}}" }],
+            "auth": {
+              "type": "basic",
+              "basic": [
+                { "key": "username", "value": "{{userUser}}" },
+                { "key": "password", "value": "{{userPass}}" }
+              ]
+            },
+            "url": "{{baseUrl}}/dealers/{{dealerId}}"
+          }
+        },
+        {
+          "name": "Patch dealer",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Tenant-Id", "value": "{{tenantId}}" }
+            ],
+            "auth": {
+              "type": "basic",
+              "basic": [
+                { "key": "username", "value": "{{userUser}}" },
+                { "key": "password", "value": "{{userPass}}" }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Acme Motors Updated\"\n}"
+            },
+            "url": "{{baseUrl}}/dealers/{{dealerId}}"
+          }
+        },
+        {
+          "name": "Delete dealer",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "X-Tenant-Id", "value": "{{tenantId}}" }],
+            "auth": {
+              "type": "basic",
+              "basic": [
+                { "key": "username", "value": "{{userUser}}" },
+                { "key": "password", "value": "{{userPass}}" }
+              ]
+            },
+            "url": "{{baseUrl}}/dealers/{{dealerId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vehicles",
+      "item": [
+        {
+          "name": "List vehicles (filters)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "X-Tenant-Id", "value": "{{tenantId}}" }],
+            "auth": {
+              "type": "basic",
+              "basic": [
+                { "key": "username", "value": "{{userUser}}" },
+                { "key": "password", "value": "{{userPass}}" }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/vehicles?subscription=PREMIUM&priceMin=1000&priceMax=100000&page=0&size=20&sort=price,desc",
+              "host": ["{{baseUrl}}"],
+              "path": ["vehicles"],
+              "query": [
+                { "key": "subscription", "value": "PREMIUM" },
+                { "key": "priceMin", "value": "1000" },
+                { "key": "priceMax", "value": "100000" },
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "20" },
+                { "key": "sort", "value": "price,desc" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get vehicle by id",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "X-Tenant-Id", "value": "{{tenantId}}" }],
+            "auth": {
+              "type": "basic",
+              "basic": [
+                { "key": "username", "value": "{{userUser}}" },
+                { "key": "password", "value": "{{userPass}}" }
+              ]
+            },
+            "url": "{{baseUrl}}/vehicles/{{vehicleId}}"
+          }
+        },
+        {
+          "name": "Create vehicle",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Tenant-Id", "value": "{{tenantId}}" }
+            ],
+            "auth": {
+              "type": "basic",
+              "basic": [
+                { "key": "username", "value": "{{userUser}}" },
+                { "key": "password", "value": "{{userPass}}" }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dealerId\": \"{{dealerId}}\",\n  \"model\": \"SUV Pro\",\n  \"price\": 32000.00,\n  \"status\": \"AVAILABLE\"\n}"
+            },
+            "url": "{{baseUrl}}/vehicles"
+          }
+        },
+        {
+          "name": "Patch vehicle",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Tenant-Id", "value": "{{tenantId}}" }
+            ],
+            "auth": {
+              "type": "basic",
+              "basic": [
+                { "key": "username", "value": "{{userUser}}" },
+                { "key": "password", "value": "{{userPass}}" }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"model\": \"SUV Pro Max\"\n}"
+            },
+            "url": "{{baseUrl}}/vehicles/{{vehicleId}}"
+          }
+        },
+        {
+          "name": "Delete vehicle",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "X-Tenant-Id", "value": "{{tenantId}}" }],
+            "auth": {
+              "type": "basic",
+              "basic": [
+                { "key": "username", "value": "{{userUser}}" },
+                { "key": "password", "value": "{{userPass}}" }
+              ]
+            },
+            "url": "{{baseUrl}}/vehicles/{{vehicleId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Count dealers by subscription (global)",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                { "key": "username", "value": "{{adminUser}}" },
+                { "key": "password", "value": "{{adminPass}}" }
+              ]
+            },
+            "url": "{{baseUrl}}/admin/dealers/countBySubscription"
+          }
+        }
+      ]
+    },
+    {
+      "name": "OpenAPI",
+      "item": [
+        {
+          "name": "Swagger UI",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/swagger-ui.html"
+          }
+        },
+        {
+          "name": "OpenAPI JSON",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/v3/api-docs"
+          }
+        }
+      ]
+    }
+  ]
+}
