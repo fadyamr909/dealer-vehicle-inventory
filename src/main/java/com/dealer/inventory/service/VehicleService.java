@@ -11,9 +11,11 @@ import com.dealer.inventory.exception.ForbiddenException;
 import com.dealer.inventory.exception.ResourceNotFoundException;
 import com.dealer.inventory.mapper.VehicleMapper;
 import com.dealer.inventory.repository.DealerRepository;
+import com.dealer.inventory.repository.VehicleListCriteria;
 import com.dealer.inventory.repository.VehicleRepository;
 import com.dealer.inventory.repository.VehicleSpecifications;
 import com.dealer.inventory.security.TenantContext;
+import com.dealer.inventory.validation.CustomValidators;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -37,6 +39,7 @@ public class VehicleService {
         String tenant = TenantContext.requireTenantId();
         Dealer dealer = resolveDealerForTenant(request.getDealerId(), tenant);
         Vehicle entity = vehicleMapper.toEntity(request, tenant, dealer);
+        CustomValidators.assertVehicleTenantMatchesDealer(entity);
         Vehicle saved = vehicleRepository.save(entity);
         return vehicleMapper.toResponse(saved);
     }
@@ -62,22 +65,11 @@ public class VehicleService {
             Pageable pageable
     ) {
         String tenant = TenantContext.requireTenantId();
-        Specification<Vehicle> spec = Specification.where(VehicleSpecifications.tenantId(tenant));
-        if (model != null && !model.isBlank()) {
-            spec = spec.and(VehicleSpecifications.modelContains(model));
+        if (priceMin != null && priceMax != null && priceMin.compareTo(priceMax) > 0) {
+            throw new IllegalArgumentException("priceMin must be less than or equal to priceMax");
         }
-        if (status != null) {
-            spec = spec.and(VehicleSpecifications.statusEquals(status));
-        }
-        if (priceMin != null) {
-            spec = spec.and(VehicleSpecifications.priceAtLeast(priceMin));
-        }
-        if (priceMax != null) {
-            spec = spec.and(VehicleSpecifications.priceAtMost(priceMax));
-        }
-        if (subscription != null) {
-            spec = spec.and(VehicleSpecifications.dealerSubscription(subscription));
-        }
+        VehicleListCriteria criteria = VehicleListCriteria.of(model, status, priceMin, priceMax, subscription);
+        Specification<Vehicle> spec = VehicleSpecifications.forTenantListing(tenant, criteria);
         return vehicleRepository.findAll(spec, pageable).map(vehicleMapper::toResponse);
     }
 
@@ -94,6 +86,7 @@ public class VehicleService {
             newDealer = resolveDealerForTenant(patch.getDealerId(), tenant);
         }
         vehicleMapper.applyPatch(vehicle, patch, newDealer);
+        CustomValidators.assertVehicleTenantMatchesDealer(vehicle);
         return vehicleMapper.toResponse(vehicleRepository.save(vehicle));
     }
 

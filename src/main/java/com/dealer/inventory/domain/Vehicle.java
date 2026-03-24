@@ -19,6 +19,10 @@ import lombok.Setter;
 import java.math.BigDecimal;
 import java.util.UUID;
 
+/**
+ * Vehicle row in a multi-tenant schema. Persisted column {@code tenant_id} must match the owning {@link Dealer}'s {@code tenant_id}.
+ * HTTP requests to {@code /vehicles} must send header {@code X-Tenant-Id} (see {@link com.dealer.inventory.security.TenantFilter}).
+ */
 @Entity
 @Table(
         name = "vehicles",

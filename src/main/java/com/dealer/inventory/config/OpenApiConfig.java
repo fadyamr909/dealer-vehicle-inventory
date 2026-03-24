@@ -35,17 +35,20 @@ public class OpenApiConfig {
                                 If it is missing or blank, the API returns **400**. Data is always scoped to that tenant.
 
                                 ### Roles (enforcement)
+                                Enforced by Spring Security (`SecurityFilterChain` + `@PreAuthorize` on controllers). Role names: `com.dealer.inventory.security.Roles`.
                                 | Role | Access |
                                 |------|--------|
                                 | **USER** | `/dealers`, `/vehicles` |
-                                | **GLOBAL_ADMIN** | `/dealers`, `/vehicles`, `/admin/**` |
+                                | **GLOBAL_ADMIN** | `/dealers`, `/vehicles`, `/admin/**` (admin is **GLOBAL_ADMIN** + **USER** in dev) |
 
                                 ### Admin note
                                 **`GET /admin/dealers/countBySubscription`** returns **global** counts across **all** tenants (not per-tenant). No `X-Tenant-Id` header.
 
                                 ### Vehicle list filters
                                 Query parameters on `GET /vehicles` are optional and combined with **AND**:
-                                `model` (substring, case-insensitive), `status`, `priceMin`, `priceMax`, `subscription` (dealer must have that subscription, e.g. PREMIUM). Use Spring `page`, `size`, `sort` for pagination (e.g. `sort=price,desc`).
+                                `model` (substring, case-insensitive), `status`, `priceMin`, `priceMax`, `subscription`.
+                                **`subscription`** (e.g. `GET /vehicles?subscription=PREMIUM`): JPA Criteria **INNER JOIN** `Vehicle` → `Dealer` on `dealer_id`, filter `dealer.subscription_type`, scoped by `X-Tenant-Id`.
+                                Use Spring `page`, `size`, `sort` for pagination (e.g. `sort=price,desc`).
                                 """))
                 .components(new Components()
                         .addSecuritySchemes("basicAuth", new SecurityScheme()

@@ -11,6 +11,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -31,6 +32,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/vehicles")
+@PreAuthorize("hasAnyRole('USER', 'GLOBAL_ADMIN')")
 @Tag(name = "Vehicles", description = "Tenant-scoped vehicle CRUD and listing with filters. Requires HTTP Basic (**USER** or **GLOBAL_ADMIN**) and header **X-Tenant-Id**.")
 @RequiredArgsConstructor
 public class VehicleController {
@@ -50,10 +52,12 @@ public class VehicleController {
 
     @GetMapping
     @Operation(
-            summary = "List vehicles (filters + pagination)",
+            summary = "List vehicles (Specification-based filters + pagination)",
             description = """
-                    All query parameters are optional and combined with **AND**. Tenant scope is always applied.
-                    Pagination uses Spring Data: `page`, `size`, `sort` (e.g. `sort=price,desc`)."""
+                    Dynamic query built with JPA **Specification** (`VehicleSpecifications.forTenantListing`): tenant scope **AND** optional
+                    `model` **AND** `status` **AND** **price range** (`priceMin` / `priceMax`, inclusive; both may be used together) **AND** `subscription`.
+                    If `priceMin` > `priceMax`, returns **400**.
+                    Pagination: `page`, `size`, `sort` (e.g. `sort=price,desc`)."""
     )
     public Page<VehicleResponseDTO> list(
             @Parameter(description = "Substring match on model (case-insensitive)")
@@ -64,7 +68,11 @@ public class VehicleController {
             @RequestParam(required = false) BigDecimal priceMin,
             @Parameter(description = "Maximum price (inclusive)")
             @RequestParam(required = false) BigDecimal priceMax,
-            @Parameter(description = "Only vehicles whose **dealer** has this subscription (e.g. PREMIUM)")
+            @Parameter(
+                    description = """
+                            INNER JOIN Vehicle → Dealer; return vehicles whose dealer has this subscription (e.g. PREMIUM).
+                            Tenant scope still applies via X-Tenant-Id."""
+            )
             @RequestParam(required = false) SubscriptionType subscription,
             @PageableDefault(size = 20) Pageable pageable
     ) {

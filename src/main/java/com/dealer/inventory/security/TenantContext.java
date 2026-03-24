@@ -3,7 +3,9 @@ package com.dealer.inventory.security;
 import com.dealer.inventory.exception.TenantMissingException;
 
 /**
- * Holds the current request's tenant id (from {@code X-Tenant-Id}), scoped to the request thread.
+ * Holds the current request's tenant id from HTTP header {@code X-Tenant-Id} (see {@link TenantFilter#TENANT_HEADER}),
+ * scoped to the request thread. Matches persisted {@code tenant_id} on {@link com.dealer.inventory.domain.Dealer}
+ * and {@link com.dealer.inventory.domain.Vehicle}.
  */
 public final class TenantContext {
 

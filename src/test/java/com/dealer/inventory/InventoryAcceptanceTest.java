@@ -192,4 +192,66 @@ class InventoryAcceptanceTest {
                         .with(httpBasic("user", "password")))
                 .andExpect(status().isForbidden());
     }
+
+    @Test
+    void listVehicles_invalidPriceRange_returns400() throws Exception {
+        mockMvc.perform(get("/vehicles")
+                        .header(TenantFilter.TENANT_HEADER, "tenant-a")
+                        .param("priceMin", "5000")
+                        .param("priceMax", "1000")
+                        .with(httpBasic("user", "password")))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void listVehicles_combinedFilters_andPriceRange() throws Exception {
+        String premiumDealerJson = mockMvc.perform(post("/dealers")
+                        .header(TenantFilter.TENANT_HEADER, "tenant-c")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .with(httpBasic("user", "password"))
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "name", "Combo",
+                                "email", "c@x.com",
+                                "subscriptionType", "PREMIUM"
+                        ))))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+
+        mockMvc.perform(post("/dealers")
+                        .header(TenantFilter.TENANT_HEADER, "tenant-c")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .with(httpBasic("user", "password"))
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "name", "Other",
+                                "email", "o@x.com",
+                                "subscriptionType", "BASIC"
+                        ))))
+                .andExpect(status().isCreated());
+
+        UUID premiumDealerId = UUID.fromString(objectMapper.readTree(premiumDealerJson).get("id").asText());
+
+        mockMvc.perform(post("/vehicles")
+                        .header(TenantFilter.TENANT_HEADER, "tenant-c")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .with(httpBasic("user", "password"))
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "dealerId", premiumDealerId.toString(),
+                                "model", "Sedan-A",
+                                "price", 15000,
+                                "status", "AVAILABLE"
+                        ))))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(get("/vehicles")
+                        .header(TenantFilter.TENANT_HEADER, "tenant-c")
+                        .param("model", "Sedan")
+                        .param("status", "AVAILABLE")
+                        .param("priceMin", "10000")
+                        .param("priceMax", "20000")
+                        .param("subscription", "PREMIUM")
+                        .with(httpBasic("user", "password")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.content[0].model").value("Sedan-A"));
+    }
 }

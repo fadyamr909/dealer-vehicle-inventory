@@ -15,6 +15,10 @@ import lombok.Setter;
 
 import java.util.UUID;
 
+/**
+ * Dealer row in a multi-tenant schema. Persisted column {@code tenant_id} isolates data per tenant.
+ * HTTP requests to {@code /dealers} must send header {@code X-Tenant-Id} (see {@link com.dealer.inventory.security.TenantFilter}).
+ */
 @Entity
 @Table(
         name = "dealers",

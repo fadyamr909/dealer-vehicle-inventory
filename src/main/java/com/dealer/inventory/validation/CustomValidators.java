@@ -1,6 +1,7 @@
 package com.dealer.inventory.validation;
 
 import com.dealer.inventory.domain.Dealer;
+import com.dealer.inventory.domain.Vehicle;
 import com.dealer.inventory.exception.ForbiddenException;
 
 /**
@@ -20,6 +21,15 @@ public final class CustomValidators {
     public static void assertSameTenant(String entityTenantId, String expectedTenantId, String message) {
         if (!entityTenantId.equals(expectedTenantId)) {
             throw new ForbiddenException(message);
+        }
+    }
+
+    /**
+     * Ensures denormalized {@code Vehicle.tenantId} stays aligned with {@code Vehicle.dealer.tenantId}.
+     */
+    public static void assertVehicleTenantMatchesDealer(Vehicle vehicle) {
+        if (!vehicle.getTenantId().equals(vehicle.getDealer().getTenantId())) {
+            throw new IllegalArgumentException("Vehicle tenant_id must match dealer tenant_id");
         }
     }
 }

@@ -14,7 +14,12 @@ import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 
 /**
- * Roles: USER (tenant APIs), GLOBAL_ADMIN (admin APIs). Replace {@link InMemoryUserDetailsManager} in production.
+ * Role-based access control (RBAC):
+ * <ul>
+ *   <li>{@link Roles#USER} — tenant APIs only ({@code /dealers}, {@code /vehicles}) + HTTP Basic + {@code X-Tenant-Id}</li>
+ *   <li>{@link Roles#GLOBAL_ADMIN} — tenant APIs + {@code /admin/**} (no tenant header required for admin routes)</li>
+ * </ul>
+ * Replace {@link InMemoryUserDetailsManager} in production.
  */
 @Configuration
 @EnableWebSecurity
@@ -34,9 +39,9 @@ public class SecurityConfig {
                                 "/swagger-ui/**",
                                 "/swagger-ui.html"
                         ).permitAll()
-                        .requestMatchers("/admin/**").hasRole("GLOBAL_ADMIN")
+                        .requestMatchers("/admin/**").hasRole(Roles.GLOBAL_ADMIN)
                         .requestMatchers("/dealers/**", "/dealers", "/vehicles/**", "/vehicles")
-                                .hasAnyRole("USER", "GLOBAL_ADMIN")
+                                .hasAnyRole(Roles.USER, Roles.GLOBAL_ADMIN)
                         .anyRequest().denyAll()
                 )
                 .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
@@ -50,12 +55,12 @@ public class SecurityConfig {
         var user = User.builder()
                 .username("user")
                 .password(encoder.encode("password"))
-                .roles("USER")
+                .roles(Roles.USER)
                 .build();
         var admin = User.builder()
                 .username("admin")
                 .password(encoder.encode("password"))
-                .roles("GLOBAL_ADMIN", "USER")
+                .roles(Roles.GLOBAL_ADMIN, Roles.USER)
                 .build();
         return new InMemoryUserDetailsManager(user, admin);
     }

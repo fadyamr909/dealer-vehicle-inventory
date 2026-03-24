@@ -7,6 +7,7 @@ import com.dealer.inventory.service.DealerService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -25,6 +26,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/dealers")
+@PreAuthorize("hasAnyRole('USER', 'GLOBAL_ADMIN')")
 @Tag(name = "Dealers", description = "Tenant-scoped dealer CRUD. Requires HTTP Basic (**USER** or **GLOBAL_ADMIN**) and header **X-Tenant-Id**.")
 @RequiredArgsConstructor
 public class DealerController {

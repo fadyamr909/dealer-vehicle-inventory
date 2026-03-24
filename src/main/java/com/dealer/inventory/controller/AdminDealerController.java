@@ -1,9 +1,11 @@
 package com.dealer.inventory.controller;
 
+import com.dealer.inventory.security.Roles;
 import com.dealer.inventory.service.AdminDealerService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -20,6 +22,7 @@ import java.util.Map;
  */
 @RestController
 @RequestMapping("/admin/dealers")
+@PreAuthorize("hasRole('" + Roles.GLOBAL_ADMIN + "')")
 @Tag(name = "Admin", description = "Cross-tenant admin operations. Requires **GLOBAL_ADMIN** only. **No** `X-Tenant-Id` header.")
 @RequiredArgsConstructor
 public class AdminDealerController {
@@ -29,14 +32,18 @@ public class AdminDealerController {
     /**
      * Global counts (all tenants). Requires {@code GLOBAL_ADMIN}.
      */
-    @GetMapping("/countBySubscription")
+    /**
+     * {@code GET /admin/dealers/countBySubscription} — global aggregate (SQL {@code GROUP BY subscription_type}).
+     */
+    @GetMapping(value = "/countBySubscription", produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(
-            summary = "Count dealers by subscription (global)",
+            operationId = "adminCountDealersBySubscription",
+            summary = "GET /admin/dealers/countBySubscription — global counts by subscription",
             description = """
-                    Returns counts keyed by `BASIC` and `PREMIUM`.
-                    **Scope:** global across **all** tenants (not per-tenant)."""
+                    **Path:** `GET /admin/dealers/countBySubscription`
+                    <br/>**Auth:** HTTP Basic with user having role **GLOBAL_ADMIN** only (no `X-Tenant-Id`).
+                    <br/>**Response:** JSON object e.g. `{"BASIC": 2, "PREMIUM": 1}` — counts **all** dealers in the database across tenants."""
     )
-    @PreAuthorize("hasRole('GLOBAL_ADMIN')")
     public Map<String, Long> countBySubscription() {
         return adminDealerService.countBySubscriptionGlobal();
     }
